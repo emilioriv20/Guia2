@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía de Autoevaluación CMMI - Actividad 2 (Ingeniería de Software II - UAM)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            uam: {
+              navy: '#002855',      // Azul Marino Institucional UAM
+              dark: '#001a38',
+              blue: '#005596',
+              cyan: '#00A3E0',      // Celeste Institucional UAM
+              light: '#E6F4FA',
+              accent: '#0284c7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos de impresión optimizados para generar PDF limpio desde el navegador */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      textarea {
+        border: 1px solid #cbd5e1 !important;
+        resize: none !important;
+        overflow: visible !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+    /* Transiciones suaves */
+    .step-transition {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Notificación Toast (Reemplazo seguro de alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Modal de Confirmación Personalizado -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 text-uam-navy mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold">Confirmar acción</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">¿Estás seguro de continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-uam-navy text-white hover:bg-uam-blue transition shadow-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado Institucional UAM -->
+  <header class="bg-gradient-to-r from-uam-dark via-uam-navy to-uam-blue text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-xs flex flex-col items-center justify-center shrink-0 shadow-inner">
+            <span class="text-xs font-extrabold tracking-widest text-uam-cyan">UAM</span>
+            <i class="fa-solid fa-layer-group text-lg text-white mt-0.5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-uam-cyan/20 text-uam-cyan border border-uam-cyan/30 rounded-full">
+                Ingeniería de Software II
+              </span>
+              <span class="px-2.5 py-0.5 text-[11px] font-medium bg-white/10 text-slate-200 rounded-full">
+                Modelos de Calidad • Actividad 2
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Guía de Autoevaluación CMMI
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Diagnóstico de madurez basado en evidencias verificables (CMMI-DEV v1.3 / CMMI V4.0)
+            </p>
+          </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="loadSampleData()" class="px-3.5 py-2 rounded-xl bg-uam-cyan hover:bg-sky-400 text-uam-dark font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-md cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Cargar ejemplo de prueba</span>
+          </button>
+          <button onclick="promptReset()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden sm:inline">Reiniciar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de Progreso y Navegación por Pasos -->
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <!-- Indicador de progreso global -->
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+        <span id="progress-label">Progreso de autoevaluación: 0% completado</span>
+        <span id="live-level-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          Nivel Estimado: Nivel 0 (Incompleto)
+        </span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-uam-blue to-uam-cyan transition-all duration-500 rounded-full" style="width: 0%"></div>
+      </div>
+
+      <!-- Pestañas de Pasos Guiados -->
+      <nav class="grid grid-cols-3 gap-2 sm:gap-4" aria-label="Pasos de la guía">
+        <button id="tab-step-1" onclick="goToStep(1)" class="step-tab flex items-center justify-center sm:justify-start gap-2.5 p-2.5 sm:px-4 rounded-xl border text-left transition cursor-pointer bg-uam-light border-uam-cyan text-uam-navy font-bold">
+          <span class="w-7 h-7 rounded-lg bg-uam-navy text-white flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
+          <div class="overflow-hidden">
+            <div class="text-xs sm:text-sm truncate">Paso 1: Contexto y Proceso</div>
+            <div class="text-[11px] text-slate-500 font-normal hidden md:block truncate">Equipo y alcance a evaluar</div>
+          </div>
+        </button>
+
+        <button id="tab-step-2" onclick="goToStep(2)" class="step-tab flex items-center justify-center sm:justify-start gap-2.5 p-2.5 sm:px-4 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold shrink-0">2-3</span>
+          <div class="overflow-hidden">
+            <div class="text-xs sm:text-sm truncate">Pasos 2 y 3: Evaluación CMMI</div>
+            <div class="text-[11px] text-slate-500 font-normal hidden md:block truncate">Niveles 0-5 y evidencias</div>
+          </div>
+        </button>
+
+        <button id="tab-step-4" onclick="goToStep(4)" class="step-tab flex items-center justify-center sm:justify-start gap-2.5 p-2.5 sm:px-4 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold shrink-0">4</span>
+          <div class="overflow-hidden">
+            <div class="text-xs sm:text-sm truncate">Paso 4: Diagnóstico y Plan</div>
+            <div class="text-[11px] text-slate-500 font-normal hidden md:block truncate">Resultados y reporte ClickUp</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PASO 1: DELIMITACIÓN DEL PROCESO Y DATOS DEL EQUIPO                   -->
+    <!-- ===================================================================== -->
+    <section id="section-step-1" class="step-section space-y-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-uam-cyan">Paso 1 de 4 • Delimitación del Alcance</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-uam-navy mt-1">Identificación del Equipo y Proceso de Software</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Seleccione un proceso clave de su proyecto de Ingeniería de Software II para evaluarlo rigurosamente frente a los niveles de madurez CMMI.
+            </p>
+          </div>
+          <div class="bg-uam-light border border-uam-cyan/30 rounded-xl p-3.5 text-xs text-uam-navy max-w-xs">
+            <div class="font-bold flex items-center gap-1.5 mb-1">
+              <i class="fa-solid fa-circle-info text-uam-cyan"></i> Nota Metodológica
+            </div>
+            En CMMI no se evalúa "todo el proyecto" de forma ambigua, sino áreas de proceso (PA) o áreas de práctica (Practice Areas) específicas.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <!-- Columna Izquierda: Datos del Equipo -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <i class="fa-solid fa-users text-uam-blue"></i> Datos de la Pareja de Trabajo
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estudiante 1 (Nombre Completo) *</label>
+                <input type="text" id="student1" oninput="saveState()" placeholder="Ej: María Fernanda López"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-uam-cyan focus:border-uam-cyan transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estudiante 2 (Nombre Completo) *</label>
+                <input type="text" id="student2" oninput="saveState()" placeholder="Ej: Carlos Andrés Mendoza"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-uam-cyan focus:border-uam-cyan transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre del Proyecto de Software *</label>
+                <input type="text" id="projectName" oninput="saveState()" placeholder="Ej: Sistema de Gestión Clínica UAM-Salud"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-uam-cyan focus:border-uam-cyan transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Grupo / Sección</label>
+                <input type="text" id="courseGroup" oninput="saveState()" placeholder="Ej: Grupo 01 - IS II"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-uam-cyan focus:border-uam-cyan transition" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Enfoque Metodológico y Artefactos Base</label>
+              <div class="flex flex-wrap gap-2 mb-2" id="methodology-tags">
+                <button type="button" onclick="toggleTag('Proceso Unificado (UP)')" class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-uam-cyan transition cursor-pointer">+ Proceso Unificado (UP)</button>
+                <button type="button" onclick="toggleTag('Modelado UML')" class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-uam-cyan transition cursor-pointer">+ Modelado UML</button>
+                <button type="button" onclick="toggleTag('Ingeniería de Requisitos (SRS)')" class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-uam-cyan transition cursor-pointer">+ Requisitos (SRS)</button>
+                <button type="button" onclick="toggleTag('Pruebas / QA')" class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-uam-cyan transition cursor-pointer">+ Pruebas / QA</button>
+                <button type="button" onclick="toggleTag('Control de Versiones (Git)')" class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-uam-cyan transition cursor-pointer">+ Control Versiones (Git)</button>
+              </div>
+              <textarea id="projectContext" rows="3" oninput="saveState()" placeholder="Describa brevemente el contexto del proyecto, fases de UP ejecutadas (Inicio, Elaboración, Construcción, Transición), diagramas UML elaborados y herramientas usadas (ClickUp, GitHub, Figma, etc.)..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-uam-cyan focus:border-uam-cyan transition"></textarea>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Selector del Proceso CMMI a Evaluar -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-uam-blue"></i> Proceso de Desarrollo Seleccionado *
+            </h3>
+
+            <div id="process-cards-container" class="grid grid-cols-1 gap-3">
+              <!-- Renderizado dinámicamente por JS -->
+            </div>
+
+            <!-- Panel de detalle del proceso seleccionado -->
+            <div id="selected-process-detail" class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+              <div class="text-xs font-bold text-uam-navy uppercase tracking-wider mb-1">Enfoque de evaluación para este proceso:</div>
+              <p id="selected-process-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-slate-100 flex justify-end">
+          <button onclick="goToStep(2)" class="px-6 py-3 rounded-xl bg-uam-navy hover:bg-uam-blue text-white font-bold text-sm transition flex items-center gap-2 shadow-md cursor-pointer">
+            <span>Continuar a Autoevaluación CMMI (Pasos 2 y 3)</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PASOS 2 Y 3: INSTRUMENTO DE AUTOEVALUACIÓN POR NIVELES CMMI (0 A 5)   -->
+    <!-- ===================================================================== -->
+    <section id="section-step-2" class="step-section hidden space-y-6">
+      <!-- Banner de Regla de Rigor CMMI -->
+      <div class="bg-gradient-to-r from-uam-navy to-uam-blue text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-uam-cyan/25 text-uam-cyan text-xs font-bold">Pasos 2 y 3 • Evaluación Basada en Evidencia</span>
+              <span id="active-process-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-xs font-semibold">RD / REQM / RDM</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold">Cuestionario Observable por Niveles de Madurez (CMMI-DEV v1.3 / V4.0)</h2>
+            <p class="text-xs sm:text-sm text-slate-200 max-w-3xl">
+              <strong>Regla de Oro de Auditoría CMMI:</strong> No basta con afirmar que una práctica se realiza o tener una plantilla vacía. Para marcar <em>"Parcial"</em> o <em>"Cumple completamente"</em>, es <strong>obligatorio registrar la evidencia verificable</strong> (artefacto real ejecutado en su proyecto).
+            </p>
+          </div>
+          <!-- Filtro rápido por nivel -->
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button onclick="filterLevel('all')" class="lvl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-uam-cyan text-uam-dark transition cursor-pointer" data-lvl="all">Todos (18)</button>
+            <button onclick="filterLevel(0)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="0">N0</button>
+            <button onclick="filterLevel(1)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="1">N1</button>
+            <button onclick="filterLevel(2)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="2">N2</button>
+            <button onclick="filterLevel(3)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="3">N3</button>
+            <button onclick="filterLevel(4)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="4">N4</button>
+            <button onclick="filterLevel(5)" class="lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" data-lvl="5">N5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor Dinámico de Niveles y Preguntas -->
+      <div id="levels-container" class="space-y-6">
+        <!-- Renderizado por JavaScript -->
+      </div>
+
+      <!-- Navegación Inferior -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button onclick="goToStep(1)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Volver al Paso 1</span>
+        </button>
+        <div class="text-xs text-slate-500 text-center">
+          Asegúrese de documentar evidencias verificables en cada criterio evaluado.
+        </div>
+        <button onclick="goToStep(4)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-uam-navy hover:bg-uam-blue text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer">
+          <span>Calcular Diagnóstico y Plan de Mejora (Paso 4)</span>
+          <i class="fa-solid fa-chart-line"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PASO 4: PANEL DE RESULTADOS, DIAGNÓSTICO Y EXPORTACIÓN CLICKUP        -->
+    <!-- ===================================================================== -->
+    <section id="section-step-4" class="step-section hidden space-y-6">
+
+      <!-- Cabecera Exclusiva para Impresión PDF -->
+      <div class="print-only border-b-2 border-uam-navy pb-4 mb-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-uam-blue">Universidad Americana (UAM) • Ingeniería de Software II</div>
+            <h1 class="text-2xl font-extrabold text-uam-navy">Informe de Autoevaluación de Madurez CMMI (Actividad 2)</h1>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <div>Modelos de Calidad: CMMI-DEV v1.3 / V4.0</div>
+            <div id="print-date"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Acciones del Informe -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-uam-cyan">Paso 4 de 4 • Resultados y Entrega</span>
+          <h2 class="text-xl font-bold text-uam-navy">Diagnóstico de Madurez y Plan de Acciones de Mejora</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="regenerateDiagnosticText()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer" title="Recalcular textos automáticos según respuestas">
+            <i class="fa-solid fa-arrows-rotate text-uam-blue"></i>
+            <span>Regenerar análisis</span>
+          </button>
+          <button onclick="copyReportForClickUp()" class="px-4 py-2 rounded-xl bg-uam-light hover:bg-sky-100 text-uam-navy border border-uam-cyan/40 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copiar Texto para ClickUp</span>
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-uam-navy hover:bg-uam-blue text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm cursor-pointer">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ficha Resumen del Proyecto Evaluado -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Ficha Técnica de la Evaluación</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">Proyecto Evaluado</div>
+            <div id="summary-project" class="font-bold text-uam-navy mt-0.5">—</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">Integrantes (Pareja)</div>
+            <div id="summary-students" class="font-bold text-slate-800 mt-0.5">—</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">Proceso CMMI Delimitado</div>
+            <div id="summary-process" class="font-bold text-uam-blue mt-0.5">—</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-xs text-slate-500">Enfoque y Grupo</div>
+            <div id="summary-group" class="font-semibold text-slate-700 mt-0.5">—</div>
+          </div>
+        </div>
+        <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600">
+          <span class="font-bold text-slate-700">Contexto y Artefactos UP/UML:</span>
+          <span id="summary-context">No especificado.</span>
+        </div>
+      </div>
+
+      <!-- Resultado Central: Nivel Alcanzado (Representación Escalonada Rigurosa) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Insignia Principal de Nivel -->
+        <div id="maturity-badge-card" class="rounded-2xl p-6 text-white bg-gradient-to-br from-uam-dark via-uam-navy to-uam-blue shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-uam-cyan">Nivel de Madurez Alcanzado</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold">Enfoque Escalonado</span>
+            </div>
+            <div class="mt-4 flex items-baseline gap-3">
+              <span id="result-level-number" class="text-5xl font-black tracking-tight text-white">Nivel 0</span>
+              <span id="result-level-name" class="text-xl font-bold text-uam-cyan">Incompleto</span>
+            </div>
+            <p id="result-level-explanation" class="text-xs sm:text-sm text-slate-200 mt-3 leading-relaxed">
+              Calculando cumplimiento escalonado y validez de evidencias...
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/15 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-300">Criterios con evidencia válida:</span>
+              <span id="stat-valid-evidences" class="font-bold text-white">0 / 18</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-300">Alertas sin evidencia real:</span>
+              <span id="stat-missing-evidences" class="font-bold text-amber-300">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-300">Nivel objetivo inmediato:</span>
+              <span id="stat-next-level" class="font-bold text-uam-cyan">Nivel 1 (Inicial)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por Niveles 0 a 5 -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-uam-navy">2. Cumplimiento Escalonado por Nivel CMMI</h3>
+              <p class="text-xs text-slate-500">Para consolidar un nivel N, se requiere cumplir satisfactoriamente (≥80% ponderado con evidencia verificable) el nivel N y todos los anteriores (1..N-1).</p>
+            </div>
+          </div>
+          <div id="levels-breakdown-bars" class="space-y-3">
+            <!-- Barras generadas por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnóstico Editable: Fortalezas, Brechas y Plan de Mejora -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Fortalezas -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none flex flex-col">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">3. Fortalezas Identificadas</h3>
+              <p class="text-[11px] text-slate-500">Prácticas consolidadas con evidencia</p>
+            </div>
+          </div>
+          <textarea id="diag-strengths" rows="9" oninput="saveDiagnosticEdits()"
+            class="w-full flex-1 p-3.5 rounded-xl border border-slate-200 bg-emerald-50/30 text-xs sm:text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <!-- Brechas Detectadas -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none flex flex-col">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">4. Brechas Detectadas</h3>
+              <p class="text-[11px] text-slate-500">Carencias que impiden subir de nivel</p>
+            </div>
+          </div>
+          <textarea id="diag-gaps" rows="9" oninput="saveDiagnosticEdits()"
+            class="w-full flex-1 p-3.5 rounded-xl border border-slate-200 bg-amber-50/30 text-xs sm:text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <!-- Plan de Acciones de Mejora -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none flex flex-col">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-uam-light text-uam-blue flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-rocket"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">5. Plan de Acciones de Mejora</h3>
+              <p class="text-[11px] text-slate-500">Hoja de ruta hacia el siguiente nivel</p>
+            </div>
+          </div>
+          <textarea id="diag-plan" rows="9" oninput="saveDiagnosticEdits()"
+            class="w-full flex-1 p-3.5 rounded-xl border border-slate-200 bg-sky-50/30 text-xs sm:text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-uam-cyan"></textarea>
+        </div>
+      </div>
+
+      <!-- Matriz Detallada de Evidencias Auditadas -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-shadow-none page-break">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-uam-navy">6. Matriz Trazable de Criterios y Evidencias Verificables</h3>
+            <p class="text-xs text-slate-500">Registro completo de cada pregunta evaluada, estado de cumplimiento y respaldo documental.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3 font-bold rounded-tl-lg w-20">Nivel</th>
+                <th class="p-3 font-bold w-1/3">Práctica Observable Evaluada</th>
+                <th class="p-3 font-bold w-36">Estado</th>
+                <th class="p-3 font-bold rounded-tr-lg">Evidencia Verificable Registrada</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-audit-table" class="divide-y divide-slate-200">
+              <!-- Filas generadas por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Navegación Inferior Paso 4 -->
+      <div class="flex justify-between items-center no-print">
+        <button onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-sm transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Volver a revisar preguntas</span>
+        </button>
+        <button onclick="copyReportForClickUp()" class="px-5 py-2.5 rounded-xl bg-uam-navy hover:bg-uam-blue text-white font-bold text-sm transition flex items-center gap-2 shadow-sm cursor-pointer">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copiar Informe para ClickUp</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de Página Académico -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>
+        <strong class="text-uam-navy">Universidad Americana (UAM)</strong> • Facultad de Ingeniería y Arquitectura • Ingeniería de Software II
+      </div>
+      <div>
+        Referencia: CMMI-DEV v1.3 & CMMI Model V4.0 (Representación Escalonada)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN (JAVASCRIPT AUTO-CONTENIDO)                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. CATÁLOGO DE PROCESOS CMMI DISPONIBLES EN EL PASO 1
+    const PROCESSES = [
+      {
+        id: 'RD_REQM',
+        code: 'RD / REQM / RDM',
+        name: 'Desarrollo y Gestión de Requisitos',
+        focus: 'Evalúa cómo se elicitan, especifican (SRS), validan, trazan (matriz de trazabilidad) y controlan los cambios en los requisitos funcionales y no funcionales del sistema.'
+      },
+      {
+        id: 'TS',
+        code: 'TS',
+        name: 'Solución Técnica / Diseño y Construcción',
+        focus: 'Evalúa el diseño arquitectónico, modelado UML detallado (clases, secuencia, componentes), estándares de codificación, revisión de código e integración de componentes.'
+      },
+      {
+        id: 'VER_VAL',
+        code: 'VER / VAL / VV',
+        name: 'Verificación y Validación / Pruebas',
+        focus: 'Evalúa la planificación y ejecución de pruebas unitarias, de integración, sistema y aceptación con el cliente, así como el registro y cierre formal de defectos.'
+      },
+      {
+        id: 'PP_PMC',
+        code: 'PP / PMC / PLAN / MC',
+        name: 'Planificación y Seguimiento de Proyectos',
+        focus: 'Evalúa la estimación de esfuerzo/tiempo, cronograma por iteraciones UP, gestión de riesgos, seguimiento en herramientas (ej. ClickUp) y acciones correctivas.'
+      },
+      {
+        id: 'CM',
+        code: 'CM',
+        name: 'Gestión de Configuración',
+        focus: 'Evalúa el control de versiones (Git/GitHub), establecimiento de líneas base (baselines), control de solicitudes de cambio y auditorías de integridad de artefactos.'
+      },
+      {
+        id: 'PPQA',
+        code: 'PPQA / PQA',
+        name: 'Aseguramiento de Calidad de Procesos y Productos',
+        focus: 'Evalúa las revisiones objetivas independientes (checklists, auditorías entre pares) sobre los artefactos UML/código y el cumplimiento de estándares del equipo.'
+      }
+    ];
+
+    // 2. DEFINICIÓN DE NIVELES CMMI (0 A 5) Y 18 PREGUNTAS OBSERVABLES (3 POR NIVEL)
+    const CMMI_LEVELS = [
+      {
+        level: 0,
+        name: 'Incompleto',
+        subtitle: 'Proceso ad-hoc, ausente o ejecutado parcialmente sin consistencia',
+        badgeColor: 'bg-slate-600 text-white',
+        borderColor: 'border-slate-300',
+        description: 'En el Nivel 0, las actividades del proceso no se realizan o se ejecutan de manera improvisada ante urgencias, sin objetivos claros ni artefactos mínimos verificables.',
+        questions: [
+          {
+            id: 'L0_Q1',
+            text: '¿El equipo identifica claramente qué actividades básicas deben ejecutarse en este proceso, evitando trabajar únicamente por improvisación ante entregas inmediatas?',
+            hint: 'Nota: Si el equipo aún improvisa sin estructura mínima, marque "No cumple" o "Parcial". Si ya superó la improvisación total, marque "Cumple completamente" y cite cómo inician el trabajo.',
+            evidencePlaceholder: 'Ej: Acta de constitución del proyecto y lista inicial de tareas del proceso en ClickUp.'
+          },
+          {
+            id: 'L0_Q2',
+            text: '¿Se generan productos de trabajo tangibles (artefactos) como resultado de ejecutar el proceso, en lugar de quedar solo en acuerdos verbales?',
+            hint: 'Verifique si existen documentos, diagramas UML, código o registros reales derivados de esta actividad.',
+            evidencePlaceholder: 'Ej: Documento SRS v1.0, repositorio GitHub con commits iniciales y diagramas de casos de uso.'
+          },
+          {
+            id: 'L0_Q3',
+            text: '¿Existe claridad sobre quién de los dos integrantes es responsable de ejecutar y entregar las tareas fundamentales de este proceso?',
+            hint: 'Evita la ambigüedad donde ambos asumen que el otro realizará la actividad.',
+            evidencePlaceholder: 'Ej: Matriz RACI básica o asignación explícita de responsables por tarjeta en ClickUp.'
+          }
+        ]
+      },
+      {
+        level: 1,
+        name: 'Inicial / Realizado',
+        subtitle: 'El proceso logra su propósito básico, pero depende del esfuerzo heroico individual',
+        badgeColor: 'bg-rose-600 text-white',
+        borderColor: 'border-rose-200',
+        description: 'En el Nivel 1 (Performed), las prácticas base se ejecutan y producen resultados aceptables, pero el éxito depende del talento o trasnocho de los estudiantes y no de una gestión formal.',
+        questions: [
+          {
+            id: 'L1_Q1',
+            text: '¿Se ejecutan las prácticas técnicas esenciales del proceso seleccionado hasta obtener un producto funcional o entregable utilizable por el proyecto?',
+            hint: 'Por ejemplo: en Requisitos, tener los casos de uso redactados; en Pruebas, haber ejecutado pruebas aunque sean informales.',
+            evidencePlaceholder: 'Ej: Especificación de 14 Casos de Uso completos y prototipo navegable revisado en clase.'
+          },
+          {
+            id: 'L1_Q2',
+            text: '¿Se identifican y resuelven los problemas o bloqueos inmediatos que surgen durante la ejecución del proceso, aunque sea de forma reactiva?',
+            hint: 'Observe si los errores detectados se corrigen antes de la entrega.',
+            evidencePlaceholder: 'Ej: Historial de correcciones en commits (fix) y comentarios resueltos en revisión con el docente.'
+          },
+          {
+            id: 'L1_Q3',
+            text: '¿Los resultados obtenidos cumplen con los objetivos mínimos solicitados en la rúbrica de la asignatura para esa fase del Proceso Unificado (UP)?',
+            hint: 'Evalúa si el producto final del proceso cumple su propósito técnico básico.',
+            evidencePlaceholder: 'Ej: Entregable de Fase de Elaboración aprobado con observaciones menores en el campus virtual.'
+          }
+        ]
+      },
+      {
+        level: 2,
+        name: 'Gestionado',
+        subtitle: 'El proceso se planifica, monitorea, controla y mantiene bajo gestión de configuración',
+        badgeColor: 'bg-amber-600 text-white',
+        borderColor: 'border-amber-200',
+        description: 'En el Nivel 2 (Managed), el proceso está planificado con fechas y recursos, se hace seguimiento real al avance, se involucran los interesados y los artefactos están versionados.',
+        questions: [
+          {
+            id: 'L2_Q1',
+            text: '¿Existe un plan documentado (cronograma, estimación de esfuerzo, responsables y fechas) específico para ejecutar y dar seguimiento a este proceso?',
+            hint: 'No basta con una fecha final; debe existir desglose de actividades y monitoreo periódico del avance.',
+            evidencePlaceholder: 'Ej: Tablero ClickUp con hitos por iteración UP, fechas límite y registro semanal de avance.'
+          },
+          {
+            id: 'L2_Q2',
+            text: '¿Los artefactos generados en este proceso están bajo control de versiones (líneas base) y se gestionan formalmente los cambios sobre ellos?',
+            hint: 'Evita sobrescribir archivos ("final_v2_ahora_si.docx") sin control de cambios.',
+            evidencePlaceholder: 'Ej: Repositorio Git con ramas (main/dev), tags de versión v1.0/v1.1 y bitácora de cambios en el SRS.'
+          },
+          {
+            id: 'L2_Q3',
+            text: '¿Se revisa objetivamente el cumplimiento del proceso con los interesados clave (pareja de equipo, docente/cliente) y se toman acciones correctivas si hay desviaciones?',
+            hint: 'Debe haber evidencia de revisión (minutas, checklists aplicados, feedback atendido).',
+            evidencePlaceholder: 'Ej: Checklist de revisión de calidad aplicado al modelo de dominio y minuta de retroalimentación del docente.'
+          }
+        ]
+      },
+      {
+        level: 3,
+        name: 'Definido',
+        subtitle: 'Proceso estandarizado, adaptado de una guía organizacional e integrado con otros procesos',
+        badgeColor: 'bg-uam-blue text-white',
+        borderColor: 'border-sky-200',
+        description: 'En el Nivel 3 (Defined), el equipo no inventa cómo trabajar en cada entrega: utiliza estándares, plantillas, guías metodológicas definidas (ej. UP/UML/IEEE 830) e integra trazabilidad entre procesos.',
+        questions: [
+          {
+            id: 'L3_Q1',
+            text: '¿El equipo aplica un estándar o procedimiento definido y documentado (guías de estilo, plantillas IEEE/UP, convenciones UML/código) adaptado a las necesidades del proyecto?',
+            hint: 'Ejemplo: estándar de nomenclatura en código y diagramas UML, o plantilla formal de casos de prueba.',
+            evidencePlaceholder: 'Ej: Guía interna de estándares UML/Java del equipo y plantilla IEEE-830 utilizada en todos los requisitos.'
+          },
+          {
+            id: 'L3_Q2',
+            text: '¿Existe trazabilidad bidireccional e integración verificable entre los artefactos de este proceso y los demás procesos del ciclo de vida?',
+            hint: 'Ejemplo: Requisitos vinculados a Diagramas de Secuencia, Clases y Casos de Prueba.',
+            evidencePlaceholder: 'Ej: Matriz de Trazabilidad (RTM) en Excel/ClickUp que conecta REQ-01..15 con CU, Clases y Casos de Prueba.'
+          },
+          {
+            id: 'L3_Q3',
+            text: '¿Se gestionan proactivamente los riesgos técnicos y de proceso antes de que se conviertan en problemas críticos, y se documentan lecciones aprendidas?',
+            hint: 'Diferencia clave frente al Nivel 2: prevención proactiva de riesgos y base de conocimiento del equipo.',
+            evidencePlaceholder: 'Ej: Matriz de Riesgos con probabilidad, impacto y plan de mitigación + retrospectiva de iteración.'
+          }
+        ]
+      },
+      {
+        level: 4,
+        name: 'Gestionado Cuantitativamente',
+        subtitle: 'Gestión basada en métricas estadísticas, objetivos cuantitativos y control de variación',
+        badgeColor: 'bg-indigo-600 text-white',
+        borderColor: 'border-indigo-200',
+        description: 'En el Nivel 4 (Quantitatively Managed), el equipo establece metas numéricas de calidad y desempeño del proceso, recolecta métricas reales y analiza estadísticamente su comportamiento.',
+        questions: [
+          {
+            id: 'L4_Q1',
+            text: '¿Se han definido objetivos cuantitativos (metas numéricas medibles) de calidad y desempeño para este proceso alineados con los objetivos del proyecto?',
+            hint: 'Ejemplo: "Densidad de defectos < 1.5 por caso de uso" o "Cobertura de pruebas unitarias >= 80%".',
+            evidencePlaceholder: 'Ej: Plan de Métricas del Proyecto con umbrales numéricos definidos para tasa de defectos y cumplimiento de sprint.'
+          },
+          {
+            id: 'L4_Q2',
+            text: '¿Se recolectan datos métricos reales durante la ejecución del proceso (ej. tasa de defectos, velocidad, porcentaje de requisitos cambiados, cobertura de pruebas)?',
+            hint: 'Las métricas deben provenir de mediciones reales del proyecto, no de números inventados al final.',
+            evidencePlaceholder: 'Ej: Reporte de cobertura JaCoCo/Jest (82%), métricas de tiempo estimado vs. real en ClickUp.'
+          },
+          {
+            id: 'L4_Q3',
+            text: '¿Se utilizan técnicas estadísticas o gráficas de control/tendencia para analizar variaciones del proceso y decidir acciones basadas en datos?',
+            hint: 'Evaluar si los datos sirven para predecir estabilidad o detectar anomalías.',
+            evidencePlaceholder: 'Ej: Gráficos de tendencia de defectos por iteración y análisis de desviación de esfuerzo (SPI/CPI).'
+          }
+        ]
+      },
+      {
+        level: 5,
+        name: 'Optimizador',
+        subtitle: 'Mejora continua impulsada por análisis de causas raíz (CAR) e innovación de procesos',
+        badgeColor: 'bg-emerald-600 text-white',
+        borderColor: 'border-emerald-200',
+        description: 'En el Nivel 5 (Optimizing), el equipo analiza sistemáticamente las causas raíz de los defectos/desviaciones, implementa mejoras innovadoras y valida cuantitativamente su impacto.',
+        questions: [
+          {
+            id: 'L5_Q1',
+            text: '¿Se realiza Análisis de Causa Raíz (ej. 5 Porqués, Diagrama de Ishikawa) sobre los defectos recurrentes o desviaciones del proceso para eliminar su origen?',
+            hint: 'No solo corregir el bug puntual, sino modificar el proceso para que ese tipo de error no vuelva a ocurrir.',
+            evidencePlaceholder: 'Ej: Diagrama de Ishikawa sobre fallos recurrentes de validación en formularios y actualización del checklist.'
+          },
+          {
+            id: 'L5_Q2',
+            text: '¿Se proponen, pilotan e implementan mejoras incrementales o innovadoras (automatización, nuevas herramientas o técnicas) en el proceso?',
+            hint: 'Ejemplo: automatizar pruebas de regresión o linters tras detectar errores manuales repetitivos.',
+            evidencePlaceholder: 'Ej: Implementación de GitHub Actions para ejecutar pruebas automáticas y análisis estático en cada Pull Request.'
+          },
+          {
+            id: 'L5_Q3',
+            text: '¿Se mide cuantitativamente el impacto antes y después de aplicar una mejora para demostrar que redujo defectos o aumentó la productividad?',
+            hint: 'Cierre del ciclo de mejora continua basado en evidencia empírica.',
+            evidencePlaceholder: 'Ej: Comparativa métrica Iteración 2 vs. Iteración 3 mostrando reducción del 45% en retrabajo de requisitos.'
+          }
+        ]
+      }
+    ];
+
+    // 3. ESTADO DE LA APLICACIÓN
+    const STORAGE_KEY = 'uam_cmmi_autoeval_v1';
+    let appState = {
+      currentStep: 1,
+      activeFilter: 'all',
+      student1: '',
+      student2: '',
+      projectName: '',
+      courseGroup: '',
+      projectContext: '',
+      selectedProcessId: 'RD_REQM',
+      answers: {}, // { [qId]: { status: 'none' | 'not_met' | 'partial' | 'met', evidence: '' } }
+      customDiagnostic: {
+        edited: false,
+        strengths: '',
+        gaps: '',
+        plan: ''
+      }
+    };
+
+    // Inicializar respuestas vacías
+    function initEmptyAnswers() {
+      const ans = {};
+      CMMI_LEVELS.forEach(lvl => {
+        lvl.questions.forEach(q => {
+          ans[q.id] = { status: 'none', evidence: '' };
+        });
+      });
+      return ans;
+    }
+
+    // 4. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    window.onload = function () {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            answers: { ...initEmptyAnswers(), ...(parsed.answers || {}) },
+            customDiagnostic: { ...appState.customDiagnostic, ...(parsed.customDiagnostic || {}) }
+          };
+        } else {
+          appState.answers = initEmptyAnswers();
+        }
+      } catch (e) {
+        appState.answers = initEmptyAnswers();
+      }
+
+      renderProcessCards();
+      syncStep1Inputs();
+      renderQuestions();
+      updateCalculations();
+      goToStep(appState.currentStep || 1, false);
+    };
+
+    // Guardar en localStorage
+    function saveState() {
+      appState.student1 = document.getElementById('student1').value;
+      appState.student2 = document.getElementById('student2').value;
+      appState.projectName = document.getElementById('projectName').value;
+      appState.courseGroup = document.getElementById('courseGroup').value;
+      appState.projectContext = document.getElementById('projectContext').value;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* Ignorar si storage está restringido */ }
+      updateCalculations();
+    }
+
+    function syncStep1Inputs() {
+      document.getElementById('student1').value = appState.student1 || '';
+      document.getElementById('student2').value = appState.student2 || '';
+      document.getElementById('projectName').value = appState.projectName || '';
+      document.getElementById('courseGroup').value = appState.courseGroup || '';
+      document.getElementById('projectContext').value = appState.projectContext || '';
+    }
+
+    // 5. RENDERIZADO DEL PASO 1 (SELECTOR DE PROCESOS)
+    function renderProcessCards() {
+      const container = document.getElementById('process-cards-container');
+      container.innerHTML = '';
+
+      PROCESSES.forEach(proc => {
+        const isSelected = proc.id === appState.selectedProcessId;
+        const card = document.createElement('div');
+        card.onclick = () => selectProcess(proc.id);
+        card.className = `p-3.5 rounded-xl border transition cursor-pointer flex items-start gap-3 ${
+          isSelected
+            ? 'bg-uam-light border-uam-cyan ring-2 ring-uam-cyan/30 shadow-xs'
+            : 'bg-white border-slate-200 hover:border-uam-blue/50 hover:bg-slate-50'
+        }`;
+
+        card.innerHTML = `
+          <div class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+            isSelected ? 'border-uam-navy bg-uam-navy text-white' : 'border-slate-300'
+          }">
+            ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm ${isSelected ? 'text-uam-navy' : 'text-slate-800'}">${proc.name}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold tracking-wide ${
+                isSelected ? 'bg-uam-navy text-white' : 'bg-slate-100 text-slate-600'
+              }">${proc.code}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const currentProc = PROCESSES.find(p => p.id === appState.selectedProcessId) || PROCESSES[0];
+      document.getElementById('selected-process-desc').textContent = currentProc.focus;
+      document.getElementById('active-process-badge').textContent = `${currentProc.code} • ${currentProc.name}`;
+    }
+
+    function selectProcess(procId) {
+      appState.selectedProcessId = procId;
+      renderProcessCards();
+      saveState();
+      if (!appState.customDiagnostic.edited) {
+        regenerateDiagnosticText(false);
+      }
+    }
+
+    function toggleTag(tagText) {
+      const ctx = document.getElementById('projectContext');
+      if (!ctx.value.includes(tagText)) {
+        ctx.value = ctx.value ? `${ctx.value.trim()} | ${tagText}` : `Enfoque: ${tagText}`;
+        saveState();
+      }
+    }
+
+    // 6. NAVEGACIÓN ENTRE PASOS
+    function goToStep(stepNum, scrollTop = true) {
+      appState.currentStep = stepNum;
+      document.querySelectorAll('.step-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`section-step-${stepNum}`).classList.remove('hidden');
+
+      // Actualizar estilos de pestañas
+      [1, 2, 4].forEach(num => {
+        const tab = document.getElementById(`tab-step-${num}`);
+        const badge = tab.querySelector('span');
+        if (num === stepNum) {
+          tab.className = 'step-tab flex items-center justify-center sm:justify-start gap-2.5 p-2.5 sm:px-4 rounded-xl border text-left transition cursor-pointer bg-uam-light border-uam-cyan text-uam-navy font-bold shadow-xs';
+          badge.className = 'w-7 h-7 rounded-lg bg-uam-navy text-white flex items-center justify-center text-xs font-extrabold shrink-0';
+        } else {
+          tab.className = 'step-tab flex items-center justify-center sm:justify-start gap-2.5 p-2.5 sm:px-4 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer';
+          badge.className = 'w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold shrink-0';
+        }
+      });
+
+      if (stepNum === 4) {
+        updateCalculations();
+        renderStep4Dashboard();
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // 7. RENDERIZADO DE PREGUNTAS Y EVIDENCIAS (PASOS 2 Y 3)
+    function filterLevel(lvl) {
+      appState.activeFilter = lvl;
+      document.querySelectorAll('.lvl-filter-btn').forEach(btn => {
+        const btnLvl = btn.getAttribute('data-lvl');
+        if (String(btnLvl) === String(lvl)) {
+          btn.className = 'lvl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-uam-cyan text-uam-dark transition cursor-pointer';
+        } else {
+          btn.className = 'lvl-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition cursor-pointer';
+        }
+      });
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('levels-container');
+      container.innerHTML = '';
+
+      CMMI_LEVELS.forEach(lvlObj => {
+        if (appState.activeFilter !== 'all' && Number(appState.activeFilter) !== lvlObj.level) {
+          return;
+        }
+
+        const levelCard = document.createElement('div');
+        levelCard.className = `bg-white rounded-2xl shadow-sm border ${lvlObj.borderColor} overflow-hidden`;
+
+        // Cabecera del Nivel
+        const headerHtml = `
+          <div class="p-5 sm:p-6 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${lvlObj.badgeColor}">
+                  Nivel ${lvlObj.level}: ${lvlObj.name}
+                </span>
+                <span class="text-xs font-semibold text-slate-600">${lvlObj.subtitle}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${lvlObj.description}</p>
+            </div>
+            <div id="lvl-status-badge-${lvlObj.level}" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600">
+              Pendiente de evaluar
+            </div>
+          </div>
+        `;
+
+        // Cuerpo con las 3 preguntas del nivel
+        let questionsHtml = `<div class="divide-y divide-slate-100">`;
+        lvlObj.questions.forEach((q, idx) => {
+          const ans = appState.answers[q.id] || { status: 'none', evidence: '' };
+          const hasEvidence = ans.evidence && ans.evidence.trim().length >= 8;
+          const claimsCompliance = ans.status === 'partial' || ans.status === 'met';
+          const showEvidenceWarning = claimsCompliance && !hasEvidence;
+
+          questionsHtml += `
+            <div class="p-5 sm:p-6 transition hover:bg-slate-50/40" id="q-block-${q.id}">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="flex-1 space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-uam-light text-uam-navy font-bold text-[11px]">Criterio ${lvlObj.level}.${idx + 1}</span>
+                    ${
+                      hasEvidence && claimsCompliance
+                        ? '<span class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Evidencia verificable documentada</span>'
+                        : ''
+                    }
+                  </div>
+                  <p class="text-sm font-semibold text-slate-800 leading-snug">${q.text}</p>
+                  <p class="text-xs text-slate-500"><i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>${q.hint}</p>
+                </div>
+
+                <!-- Botones de Evaluación -->
+                <div class="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
+                  <button type="button" onclick="setQuestionStatus('${q.id}', 'not_met')"
+                    class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                      ans.status === 'not_met'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-700'
+                    }">
+                    <i class="fa-solid fa-xmark"></i> No cumple
+                  </button>
+
+                  <button type="button" onclick="setQuestionStatus('${q.id}', 'partial')"
+                    class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                      ans.status === 'partial'
+                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700'
+                    }">
+                    <i class="fa-solid fa-adjust"></i> Parcial
+                  </button>
+
+                  <button type="button" onclick="setQuestionStatus('${q.id}', 'met')"
+                    class="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                      ans.status === 'met'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700'
+                    }">
+                    <i class="fa-solid fa-check"></i> Cumple con evidencia
+                  </button>
+                </div>
+              </div>
+
+              <!-- Campo de Evidencias Verificables -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="ev-${q.id}" class="text-xs font-bold ${showEvidenceWarning ? 'text-rose-600' : 'text-slate-700'} flex items-center gap-1.5">
+                    <i class="fa-solid fa-folder-open text-uam-blue"></i>
+                    <span>Evidencia verificable en el proyecto ${claimsCompliance ? '(Obligatoria para validar cumplimiento)' : '(Opcional / Justificación de brecha)'}:</span>
+                  </label>
+                  ${
+                    showEvidenceWarning
+                      ? '<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Sin evidencia real no suma puntaje CMMI</span>'
+                      : ''
+                  }
+                </div>
+                <input type="text" id="ev-${q.id}" value="${escapeHtml(ans.evidence || '')}"
+                  oninput="setQuestionEvidence('${q.id}', this.value)"
+                  placeholder="${q.evidencePlaceholder}"
+                  class="w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition focus:outline-none focus:ring-2 ${
+                    showEvidenceWarning
+                      ? 'border-rose-400 bg-rose-50/40 focus:ring-rose-400'
+                      : hasEvidence && claimsCompliance
+                      ? 'border-emerald-300 bg-emerald-50/20 focus:ring-emerald-500'
+                      : 'border-slate-300 bg-white focus:ring-uam-cyan'
+                  }" />
+              </div>
+            </div>
+          `;
+        });
+        questionsHtml += `</div>`;
+
+        levelCard.innerHTML = headerHtml + questionsHtml;
+        container.appendChild(levelCard);
+      });
+
+      updateCalculations();
+    }
+
+    function setQuestionStatus(qId, status) {
+      if (!appState.answers[qId]) appState.answers[qId] = { status: 'none', evidence: '' };
+      appState.answers[qId].status = status;
+      appState.customDiagnostic.edited = false; // Permitir actualización inteligente si cambia evaluación
+      saveState();
+      renderQuestions();
+    }
+
+    function setQuestionEvidence(qId, text) {
+      if (!appState.answers[qId]) appState.answers[qId] = { status: 'none', evidence: '' };
+      appState.answers[qId].evidence = text;
+      appState.customDiagnostic.edited = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+
+      // Actualizar feedback visual en tiempo real sin perder foco del input
+      updateCalculations();
+      const ans = appState.answers[qId];
+      const hasEvidence = ans.evidence && ans.evidence.trim().length >= 8;
+      const claimsCompliance = ans.status === 'partial' || ans.status === 'met';
+      const inputEl = document.getElementById(`ev-${qId}`);
+      if (inputEl) {
+        if (claimsCompliance && !hasEvidence) {
+          inputEl.className = 'w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition focus:outline-none focus:ring-2 border-rose-400 bg-rose-50/40 focus:ring-rose-400';
+        } else if (claimsCompliance && hasEvidence) {
+          inputEl.className = 'w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition focus:outline-none focus:ring-2 border-emerald-300 bg-emerald-50/20 focus:ring-emerald-500';
+        } else {
+          inputEl.className = 'w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition focus:outline-none focus:ring-2 border-slate-300 bg-white focus:ring-uam-cyan';
+        }
+      }
+    }
+
+    // 8. MOTOR RIGUROSO DE CÁLCULO ESCALONADO CMMI
+    function calculateCMMIMetrics() {
+      let totalQuestions = 0;
+      let answeredCount = 0;
+      let validEvidencesCount = 0;
+      let missingEvidencesCount = 0;
+
+      const levelResults = CMMI_LEVELS.map(lvlObj => {
+        let rawPoints = 0;
+        let verifiedPoints = 0;
+        const maxPoints = lvlObj.questions.length * 2; // 2 pts por "Cumple", 1 pt por "Parcial"
+        let levelMissingEv = 0;
+
+        lvlObj.questions.forEach(q => {
+          totalQuestions++;
+          const ans = appState.answers[q.id] || { status: 'none', evidence: '' };
+          if (ans.status !== 'none') answeredCount++;
+
+          const hasEvidence = ans.evidence && ans.evidence.trim().length >= 8;
+          let pts = 0;
+          if (ans.status === 'met') pts = 2;
+          else if (ans.status === 'partial') pts = 1;
+
+          rawPoints += pts;
+
+          if (pts > 0) {
+            if (hasEvidence) {
+              verifiedPoints += pts;
+              validEvidencesCount++;
+            } else {
+              // Penalización CMMI: Sin evidencia verificable, el puntaje auditado vale 0
+              missingEvidencesCount++;
+              levelMissingEv++;
+            }
+          }
+        });
+
+        const verifiedPercent = Math.round((verifiedPoints / maxPoints) * 100);
+        const rawPercent = Math.round((rawPoints / maxPoints) * 100);
+        // Umbral de satisfacción de nivel: >= 80% con evidencia verificable (ej. 5 o 6 pts de 6)
+        const satisfied = verifiedPercent >= 80;
+
+        return {
+          level: lvlObj.level,
+          name: lvlObj.name,
+          verifiedPercent,
+          rawPercent,
+          satisfied,
+          levelMissingEv
+        };
+      });
+
+      // Lógica Escalonada: Para alcanzar Nivel N, deben estar satisfechos todos los niveles desde 0 hasta N
+      let achievedLevel = 0;
+      let blockedByLevel = null;
+
+      for (let i = 0; i < levelResults.length; i++) {
+        if (levelResults[i].satisfied) {
+          achievedLevel = levelResults[i].level;
+        } else {
+          blockedByLevel = levelResults[i];
+          break;
+        }
+      }
+
+      const achievedObj = CMMI_LEVELS.find(l => l.level === achievedLevel);
+
+      return {
+        totalQuestions,
+        answeredCount,
+        completionPercent: Math.round((answeredCount / totalQuestions) * 100),
+        validEvidencesCount,
+        missingEvidencesCount,
+        levelResults,
+        achievedLevel,
+        achievedName: achievedObj ? achievedObj.name : 'Incompleto',
+        blockedByLevel
+      };
+    }
+
+    function updateCalculations() {
+      const metrics = calculateCMMIMetrics();
+
+      // Barra global y pill superior
+      document.getElementById('progress-label').textContent = `Progreso de autoevaluación: ${metrics.completionPercent}% completado (${metrics.answeredCount}/${metrics.totalQuestions} criterios)`;
+      document.getElementById('global-progress-bar').style.width = `${metrics.completionPercent}%`;
+      document.getElementById('live-level-pill').textContent = `Nivel Auditado: Nivel ${metrics.achievedLevel} (${metrics.achievedName})`;
+
+      // Actualizar badges por nivel en el Paso 2-3
+      metrics.levelResults.forEach(lr => {
+        const badge = document.getElementById(`lvl-status-badge-${lr.level}`);
+        if (badge) {
+          if (lr.satisfied) {
+            badge.className = 'shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700';
+            badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Satisfecho (${lr.verifiedPercent}% verificado)`;
+          } else if (lr.levelMissingEv > 0) {
+            badge.className = 'shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700';
+            badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>${lr.verifiedPercent}% (${lr.levelMissingEv} sin evidencia)`;
+          } else {
+            badge.className = 'shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600';
+            badge.innerHTML = `Cumplimiento verificado: ${lr.verifiedPercent}% (Meta ≥ 80%)`;
+          }
+        }
+      });
+    }
+
+    // 9. RENDERIZADO DEL DASHBOARD DE RESULTADOS (PASO 4)
+    function renderStep4Dashboard() {
+      const metrics = calculateCMMIMetrics();
+      const proc = PROCESSES.find(p => p.id === appState.selectedProcessId) || PROCESSES[0];
+
+      // Fecha de impresión
+      const now = new Date();
+      document.getElementById('print-date').textContent = `Generado el ${now.toLocaleDateString('es-NI', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+      // Ficha técnica
+      document.getElementById('summary-project').textContent = appState.projectName.trim() || 'Proyecto sin nombre especificado';
+      const s1 = appState.student1.trim();
+      const s2 = appState.student2.trim();
+      document.getElementById('summary-students').textContent = [s1, s2].filter(Boolean).join(' & ') || 'Integrantes no registrados';
+      document.getElementById('summary-process').textContent = `${proc.name} (${proc.code})`;
+      document.getElementById('summary-group').textContent = appState.courseGroup.trim() || 'Ingeniería de Software II';
+      document.getElementById('summary-context').textContent = appState.projectContext.trim() || 'Enfoque estándar de Ingeniería de Software II (UP / UML).';
+
+      // Tarjeta Principal de Nivel Alcanzado
+      document.getElementById('result-level-number').textContent = `Nivel ${metrics.achievedLevel}`;
+      document.getElementById('result-level-name').textContent = metrics.achievedName;
+      document.getElementById('stat-valid-evidences').textContent = `${metrics.validEvidencesCount} / ${metrics.totalQuestions}`;
+      document.getElementById('stat-missing-evidences').textContent = `${metrics.missingEvidencesCount} criterio(s)`;
+
+      const nextLvlNum = Math.min(5, metrics.achievedLevel + 1);
+      const nextLvlObj = CMMI_LEVELS.find(l => l.level === nextLvlNum);
+      document.getElementById('stat-next-level').textContent =
+        metrics.achievedLevel === 5 ? 'Nivel Máximo Alcanzado' : `Nivel ${nextLvlNum} (${nextLvlObj.name})`;
+
+      let explanation = '';
+      if (metrics.achievedLevel === 0 && !metrics.levelResults[0].satisfied) {
+        explanation = 'El proceso aún no alcanza el umbral mínimo de estructuración básica con evidencia verificable. Se recomienda formalizar las actividades fundamentales antes de avanzar.';
+      } else if (metrics.blockedByLevel) {
+        explanation = `El equipo consolida satisfactoriamente hasta el Nivel ${metrics.achievedLevel} (${metrics.achievedName}). No avanza al Nivel ${metrics.blockedByLevel.level} (${metrics.blockedByLevel.name}) porque su cumplimiento verificado es del ${metrics.blockedByLevel.verifiedPercent}% (se requiere ≥80% con evidencia real en cada nivel escalonado).`;
+      } else {
+        explanation = '¡Excelente! El proceso satisface todos los niveles de madurez CMMI de forma escalonada con respaldo documental verificable.';
+      }
+      document.getElementById('result-level-explanation').textContent = explanation;
+
+      // Barras por nivel
+      const barsContainer = document.getElementById('levels-breakdown-bars');
+      barsContainer.innerHTML = '';
+      metrics.levelResults.forEach(lr => {
+        const isAchieved = lr.level <= metrics.achievedLevel && lr.satisfied;
+        const barColor = isAchieved ? 'bg-emerald-500' : lr.verifiedPercent >= 50 ? 'bg-amber-500' : 'bg-uam-blue';
+        const statusTag = isAchieved
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Consolidado</span>'
+          : lr.level === (metrics.blockedByLevel ? metrics.blockedByLevel.level : -1)
+          ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[11px]">Brecha Activa</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium text-[11px]">No alcanzado</span>';
+
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-slate-50 border border-slate-100';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-800">Nivel ${lr.level}: ${lr.name}</span>
+              ${statusTag}
+            </div>
+            <div class="font-bold text-slate-700">
+              ${lr.verifiedPercent}% verificado
+              ${lr.rawPercent > lr.verifiedPercent ? `<span class="text-rose-600 font-normal ml-1">(${lr.rawPercent}% sin filtrar evidencias)</span>` : ''}
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${lr.verifiedPercent}%"></div>
+          </div>
+        `;
+        barsContainer.appendChild(row);
+      });
+
+      // Generar o cargar textos de diagnóstico
+      if (!appState.customDiagnostic.edited) {
+        regenerateDiagnosticText(false);
+      } else {
+        document.getElementById('diag-strengths').value = appState.customDiagnostic.strengths;
+        document.getElementById('diag-gaps').value = appState.customDiagnostic.gaps;
+        document.getElementById('diag-plan').value = appState.customDiagnostic.plan;
+      }
+
+      // Matriz Trazable de Evidencias
+      renderAuditTable();
+    }
+
+    function renderAuditTable() {
+      const tbody = document.getElementById('evidence-audit-table');
+      tbody.innerHTML = '';
+
+      CMMI_LEVELS.forEach(lvlObj => {
+        lvlObj.questions.forEach((q, idx) => {
+          const ans = appState.answers[q.id] || { status: 'none', evidence: '' };
+          const hasEvidence = ans.evidence && ans.evidence.trim().length >= 8;
+          let statusBadge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Sin evaluar</span>';
+
+          if (ans.status === 'met') {
+            statusBadge = hasEvidence
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Cumple (Verificado)</span>'
+              : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Cumple (Sin Evidencia)</span>';
+          } else if (ans.status === 'partial') {
+            statusBadge = hasEvidence
+              ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Parcial (Verificado)</span>'
+              : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Parcial (Sin Evidencia)</span>';
+          } else if (ans.status === 'not_met') {
+            statusBadge = '<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">No cumple</span>';
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/60';
+          tr.innerHTML = `
+            <td class="p-3 font-bold text-uam-navy align-top">Nivel ${lvlObj.level} (${lvlObj.level}.${idx + 1})</td>
+            <td class="p-3 text-slate-700 align-top">${q.text}</td>
+            <td class="p-3 align-top">${statusBadge}</td>
+            <td class="p-3 text-slate-600 align-top">${
+              ans.evidence && ans.evidence.trim()
+                ? escapeHtml(ans.evidence)
+                : '<span class="italic text-slate-400">No se registró artefacto de evidencia.</span>'
+            }</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    // 10. GENERADOR AUTOMÁTICO DE FORTALEZAS, BRECHAS Y PLAN DE ACCIÓN
+    function regenerateDiagnosticText(notify = true) {
+      const metrics = calculateCMMIMetrics();
+      const proc = PROCESSES.find(p => p.id === appState.selectedProcessId) || PROCESSES[0];
+
+      const strengthsList = [];
+      const gapsList = [];
+      const planList = [];
+
+      CMMI_LEVELS.forEach(lvlObj => {
+        lvlObj.questions.forEach((q, idx) => {
+          const ans = appState.answers[q.id] || { status: 'none', evidence: '' };
+          const hasEvidence = ans.evidence && ans.evidence.trim().length >= 8;
+
+          if (ans.status === 'met' && hasEvidence) {
+            strengthsList.push(`• [Nivel ${lvlObj.level} - ${lvlObj.name}] Criterio ${lvlObj.level}.${idx + 1} consolidado mediante evidencia: "${ans.evidence.trim()}".`);
+          } else if ((ans.status === 'met' || ans.status === 'partial') && !hasEvidence) {
+            gapsList.push(`• [Alerta de Auditoría - Nivel ${lvlObj.level}] El criterio ${lvlObj.level}.${idx + 1} fue marcado como cumplido/parcial pero carece de evidencia verificable real en el repositorio o ClickUp.`);
+          } else if (ans.status === 'partial' && hasEvidence) {
+            gapsList.push(`• [Nivel ${lvlObj.level}] Implementación parcial en criterio ${lvlObj.level}.${idx + 1} (${q.text.slice(0, 75)}...). Evidencia actual: "${ans.evidence.trim()}".`);
+          } else if (ans.status === 'not_met' && lvlObj.level <= metrics.achievedLevel + 2) {
+            gapsList.push(`• [Nivel ${lvlObj.level} - ${lvlObj.name}] Ausencia de práctica observable en criterio ${lvlObj.level}.${idx + 1}: ${q.text}`);
+          }
+        });
+      });
+
+      if (strengthsList.length === 0) {
+        strengthsList.push(`• El equipo ha delimitado el proceso ${proc.name} (${proc.code}) y cuenta con disposición para formalizar sus artefactos base.`);
+        strengthsList.push('• Se recomienda registrar al menos las evidencias de Nivel 0 y Nivel 1 para reflejar el trabajo técnico ya realizado.');
+      }
+
+      if (gapsList.length === 0) {
+        gapsList.push('• No se detectan brechas críticas en los niveles evaluados; todas las prácticas cuentan con evidencia documental verificable.');
+      }
+
+      // Plan de acción contextualizado según el nivel donde se detiene el escalonamiento
+      const targetLvl = metrics.blockedByLevel ? metrics.blockedByLevel.level : 5;
+      planList.push(`1. Objetivo Inmediato: Consolidar el Nivel ${targetLvl} en el proceso ${proc.code} antes de la próxima entrega en ClickUp.`);
+
+      if (metrics.missingEvidencesCount > 0) {
+        planList.push(`2. Saneamiento de Evidencias (${metrics.missingEvidencesCount} pendientes): Adjuntar enlaces a commits, diagramas UML, plantillas SRS o actas reales en los criterios marcados sin respaldo.`);
+      }
+
+      if (targetLvl <= 2) {
+        planList.push('3. Formalización de Gestión (Nivel 2): Establecer un cronograma semanal en ClickUp, versionar los entregables en Git con etiquetas (tags) y aplicar checklists de revisión entre los dos integrantes.');
+      } else if (targetLvl === 3) {
+        planList.push('3. Estandarización e Integración (Nivel 3): Adoptar plantillas estándar (IEEE 830 / guías UML) y construir una Matriz de Trazabilidad Bidireccional entre requisitos, diseño y pruebas.');
+      } else if (targetLvl === 4) {
+        planList.push('3. Gestión Cuantitativa (Nivel 4): Definir 2 o 3 métricas objetivas (ej. densidad de defectos, cobertura de pruebas, cumplimiento de estimación) y registrar sus valores reales por iteración.');
+      } else {
+        planList.push('3. Mejora Continua (Nivel 5): Ejecutar Análisis de Causa Raíz (5 Porqués / Ishikawa) tras cada entrega y automatizar validaciones mediante CI/CD en GitHub.');
+      }
+      planList.push('4. Verificación en Pareja: Realizar una auditoría cruzada de 15 minutos entre ambos estudiantes verificando que cada artefacto citado sea accesible y completo.');
+
+      const strengthsText = strengthsList.join('\n');
+      const gapsText = gapsList.join('\n');
+      const planText = planList.join('\n');
+
+      appState.customDiagnostic = {
+        edited: false,
+        strengths: strengthsText,
+        gaps: gapsText,
+        plan: planText
+      };
+
+      document.getElementById('diag-strengths').value = strengthsText;
+      document.getElementById('diag-gaps').value = gapsText;
+      document.getElementById('diag-plan').value = planText;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+
+      if (notify) {
+        showToast('Análisis y plan de mejora actualizados según las respuestas.', 'success');
+      }
+    }
+
+    function saveDiagnosticEdits() {
+      appState.customDiagnostic = {
+        edited: true,
+        strengths: document.getElementById('diag-strengths').value,
+        gaps: document.getElementById('diag-gaps').value,
+        plan: document.getElementById('diag-plan').value
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // 11. EXPORTACIÓN DE TEXTO FORMATEADO PARA CLICKUP (CON FALLBACK DE PORTAPAPELES)
+    function copyReportForClickUp() {
+      const metrics = calculateCMMIMetrics();
+      const proc = PROCESSES.find(p => p.id === appState.selectedProcessId) || PROCESSES[0];
+      const s1 = appState.student1.trim() || 'No especificado';
+      const s2 = appState.student2.trim() || 'No especificado';
+      const proj = appState.projectName.trim() || 'Proyecto IS II';
+
+      let report = `========================================================\n`;
+      report += `INFORME DE AUTOEVALUACIÓN CMMI - ACTIVIDAD 2 (UAM)\n`;
+      report += `========================================================\n\n`;
+      report += `1. DATOS DEL EQUIPO Y PROCESO DELIMITADO\n`;
+      report += `- Proyecto: ${proj}\n`;
+      report += `- Estudiantes: ${s1} | ${s2}\n`;
+      report += `- Grupo: ${appState.courseGroup || 'Ingeniería de Software II'}\n`;
+      report += `- Proceso Evaluado: ${proc.name} (${proc.code})\n`;
+      report += `- Contexto: ${appState.projectContext || 'Enfoque UP / UML'}\n\n`;
+
+      report += `2. RESULTADO DE MADUREZ ALCANZADO (ENFOQUE ESCALONADO)\n`;
+      report += `- Nivel Alcanzado: NIVEL ${metrics.achievedLevel} - ${metrics.achievedName.toUpperCase()}\n`;
+      report += `- Criterios con Evidencia Verificable: ${metrics.validEvidencesCount} de ${metrics.totalQuestions}\n`;
+      metrics.levelResults.forEach(lr => {
+        report += `  * Nivel ${lr.level} (${lr.name}): ${lr.verifiedPercent}% verificado ${lr.satisfied ? '[SATISFECHO]' : '[PENDIENTE]'}\n`;
+      });
+      report += `\n`;
+
+      report += `3. FORTALEZAS IDENTIFICADAS\n${document.getElementById('diag-strengths').value}\n\n`;
+      report += `4. BRECHAS DETECTADAS\n${document.getElementById('diag-gaps').value}\n\n`;
+      report += `5. PLAN DE ACCIONES DE MEJORA\n${document.getElementById('diag-plan').value}\n\n`;
+
+      report += `6. EVIDENCIAS VERIFICABLES REGISTRADAS\n`;
+      CMMI_LEVELS.forEach(lvlObj => {
+        lvlObj.questions.forEach((q, idx) => {
+          const ans = appState.answers[q.id] || { status: 'none', evidence: '' };
+          const statusLabel = ans.status === 'met' ? 'Cumple' : ans.status === 'partial' ? 'Parcial' : ans.status === 'not_met' ? 'No cumple' : 'Sin evaluar';
+          report += `- [N${lvlObj.level}.${idx + 1}] (${statusLabel}) ${q.text}\n  Evidencia: ${ans.evidence || 'Sin evidencia registrada'}\n`;
+        });
+      });
+
+      // Uso seguro de execCommand('copy') para compatibilidad total en iframes
+      const tempArea = document.createElement('textarea');
+      tempArea.value = report;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Informe completo copiado al portapapeles! Listo para pegar en ClickUp.', 'success');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente. Usa Imprimir / Guardar PDF.', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // 12. CARGAR EJEMPLO DE PRUEBA REALISTA (PARA DEMOSTRACIÓN ACADÉMICA UAM)
+    function loadSampleData() {
+      appState.student1 = 'Valeria Sofía Castellón';
+      appState.student2 = 'Diego Alejandro Morales';
+      appState.projectName = 'MediTrack UAM - Sistema de Gestión de Citas y Expedientes Clínicos';
+      appState.courseGroup = 'Grupo 02 • IS-II';
+      appState.projectContext = 'Enfoque: Proceso Unificado (UP) en fase de Construcción | Modelado UML (Casos de Uso, Clases, Secuencia) | Especificación SRS IEEE-830 | Gestión en ClickUp y GitHub.';
+      appState.selectedProcessId = 'RD_REQM';
+      appState.customDiagnostic.edited = false;
+
+      // Ejemplo realista que alcanza Nivel 2 (Gestionado) y muestra brechas reales en Nivel 3
+      appState.answers = {
+        L0_Q1: { status: 'met', evidence: 'Lista priorizada de actividades de requisitos en espacio de ClickUp (Sprint 1 y 2).' },
+        L0_Q2: { status: 'met', evidence: 'Documento SRS v1.2 alojado en repositorio GitHub (/docs/SRS_MediTrack.pdf).' },
+        L0_Q3: { status: 'met', evidence: 'Asignación formal en ClickUp: Valeria (Elicitación y SRS), Diego (Modelado UML y Validación).' },
+
+        L1_Q1: { status: 'met', evidence: '18 Requisitos Funcionales y 6 No Funcionales especificados con prototipos en Figma.' },
+        L1_Q2: { status: 'met', evidence: 'Registro de 5 ambigüedades detectadas en tutoría y corregidas en la versión v1.1 del SRS.' },
+        L1_Q3: { status: 'met', evidence: 'Entregable de Fase de Elaboración aprobado con 94/100 en rúbrica de Ingeniería de Software II.' },
+
+        L2_Q1: { status: 'met', evidence: 'Cronograma en ClickUp con fechas de levantamiento, revisión interna y validación con usuario simulado.' },
+        L2_Q2: { status: 'met', evidence: 'Control de versiones en Git con tags (v1.0-inicio, v1.1-elaboracion) y tabla de historial de cambios en SRS.' },
+        L2_Q3: { status: 'partial', evidence: 'Checklist de calidad IEEE-830 aplicado por la pareja, aunque falta acta formal de aprobación del cliente.' },
+
+        L3_Q1: { status: 'met', evidence: 'Plantilla estandarizada IEEE-830 y guía de nomenclatura REQ-RF-XX / CU-XX aplicada en todo el documento.' },
+        L3_Q2: { status: 'partial', evidence: 'Matriz de trazabilidad parcial (solo cubre Requisitos -> Casos de Uso, aún no enlaza Casos de Prueba).' },
+        L3_Q3: { status: 'not_met', evidence: 'Aún no se ha formalizado una matriz de riesgos específica para cambios de alcance en requisitos.' },
+
+        L4_Q1: { status: 'not_met', evidence: '' },
+        L4_Q2: { status: 'not_met', evidence: '' },
+        L4_Q3: { status: 'not_met', evidence: '' },
+
+        L5_Q1: { status: 'not_met', evidence: '' },
+        L5_Q2: { status: 'not_met', evidence: '' },
+        L5_Q3: { status: 'not_met', evidence: '' }
+      };
+
+      syncStep1Inputs();
+      renderProcessCards();
+      renderQuestions();
+      updateCalculations();
+      saveState();
+
+      if (appState.currentStep === 4) {
+        renderStep4Dashboard();
+      }
+      showToast('Ejemplo de prueba cargado (Proyecto MediTrack UAM - Nivel 2 Gestionado).', 'info');
+    }
+
+    // Reiniciar formulario con confirmación modal
+    function promptReset() {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = 'Reiniciar autoevaluación';
+      document.getElementById('confirm-message').textContent = 'Se borrarán los datos del equipo, las respuestas seleccionadas y las evidencias registradas. ¿Deseas continuar?';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('confirm-cancel-btn').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        localStorage.removeItem(STORAGE_KEY);
+        appState = {
+          currentStep: 1,
+          activeFilter: 'all',
+          student1: '',
+          student2: '',
+          projectName: '',
+          courseGroup: '',
+          projectContext: '',
+          selectedProcessId: 'RD_REQM',
+          answers: initEmptyAnswers(),
+          customDiagnostic: { edited: false, strengths: '', gaps: '', plan: '' }
+        };
+        syncStep1Inputs();
+        renderProcessCards();
+        renderQuestions();
+        updateCalculations();
+        goToStep(1);
+        showToast('Formulario reiniciado correctamente.', 'info');
+      };
+    }
+
+    // Utilidades UI
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+        info: 'bg-uam-navy text-white border-uam-cyan'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      toast.className = `px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
